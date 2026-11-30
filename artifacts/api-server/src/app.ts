@@ -212,23 +212,25 @@ app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
 });
 const jsonBodyParser = express.json();
 const urlencodedBodyParser = express.urlencoded({ extended: true });
-const isDirectUploadRelay = (req: Request) =>
-  req.method === "PUT" &&
-  /^\/api\/storage\/uploads\/direct\/[^/]+$/.test(req.path);
+const isBinaryUploadRelay = (req: Request) =>
+  req.method === "PUT" && (
+    /^\/api\/storage\/uploads\/direct\/[^/]+$/.test(req.path) ||
+    /^\/api\/service-requests\/\d+\/attachments\/relay\/\d+$/.test(req.path)
+  );
 
-// The upload relay must authenticate and validate its claim/category before
-// reading any bytes. Letting these requests pass through the global JSON or
-// form parsers first would bypass that admission order when a caller spoofed
-// Content-Type.
+// Binary upload relays must not pass through the global JSON / urlencoded
+// parsers — doing so can consume the stream before express.raw() runs in
+// the route handler, leaving req.body empty and causing all file uploads
+// to fail with "File body is missing or empty".
 app.use((req: Request, res: Response, next: NextFunction) => {
-  if (isDirectUploadRelay(req)) {
+  if (isBinaryUploadRelay(req)) {
     next();
     return;
   }
   jsonBodyParser(req, res, next);
 });
 app.use((req: Request, res: Response, next: NextFunction) => {
-  if (isDirectUploadRelay(req)) {
+  if (isBinaryUploadRelay(req)) {
     next();
     return;
   }

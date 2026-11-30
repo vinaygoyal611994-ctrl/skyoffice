@@ -11,6 +11,7 @@ import {
 } from '@workspace/api-client-react';
 import { useI18n } from '@/lib/i18n';
 import { authFetch } from '@/lib/sessionToken';
+import { buildStoragePutParameters } from '@/lib/uploadParameters';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -122,7 +123,16 @@ export function ServiceRequestAttachments({
                   buttonClassName="inline-flex h-8 items-center justify-center rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                   onGetUploadParameters={async (file) => {
                     setError('');
-                    const contentType = file.type as (typeof ACCEPTED_TYPES)[number];
+                    // Some browsers don't detect PDF MIME type reliably — fall back to extension
+                    const rawType = (file.type as string) || '';
+                    let contentType = ACCEPTED_TYPES.find(t => t === rawType) as (typeof ACCEPTED_TYPES)[number] | undefined;
+                    if (!contentType) {
+                      const ext = ((file.name as string | undefined) ?? '').toLowerCase().split('.').pop() ?? '';
+                      if (ext === 'pdf') contentType = 'application/pdf';
+                      else if (ext === 'jpg' || ext === 'jpeg') contentType = 'image/jpeg';
+                      else if (ext === 'png') contentType = 'image/png';
+                    }
+                    if (!contentType) throw new Error('unsupported_file_type');
                     if (!file.size || file.size < 1) {
                       throw new Error('invalid_attachment_size');
                     }
@@ -135,11 +145,7 @@ export function ServiceRequestAttachments({
                       },
                     );
                     objectPaths.current.set(file.id, result.objectPath);
-                    return {
-                      method: 'PUT',
-                      url: result.uploadURL,
-                      headers: { 'Content-Type': contentType },
-                    };
+                    return buildStoragePutParameters(result.uploadURL, contentType);
                   }}
                   onComplete={async (result) => {
                     try {
