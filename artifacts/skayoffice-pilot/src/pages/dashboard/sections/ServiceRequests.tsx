@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useI18n, type TranslationKey } from '@/lib/i18n';
 import {
   useGetOfficeServiceRequests,
@@ -6,6 +6,8 @@ import {
   useRejectServiceRequest,
   useMarkServiceComplete,
   getGetOfficeServiceRequestsQueryKey,
+  requestServiceRequestAttachmentUploadUrl,
+  registerServiceRequestAttachment,
   type ServiceRequestItem,
 } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -16,10 +18,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { ClipboardList, CheckCircle2, XCircle, Clock, Send } from 'lucide-react';
+import { ClipboardList, CheckCircle2, XCircle, Clock, Send, Paperclip } from 'lucide-react';
 import { format } from 'date-fns';
 import { ServiceRequestAttachments } from '@/components/service-requests/ServiceRequestAttachments';
+import { ObjectUploader } from '@workspace/object-storage-web';
+import { buildStoragePutParameters } from '@/lib/uploadParameters';
 import { safeApiError } from '@/lib/apiError';
+
+const OFFER_ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'application/pdf'] as const;
+type OfferAttachmentType = (typeof OFFER_ACCEPTED_TYPES)[number];
 
 type SrStatusFilter =
   | 'all'
@@ -63,6 +70,7 @@ export function ServiceRequestsSection() {
   const [filter, setFilter] = useState<SrStatusFilter>('all');
   const [offerDialog, setOfferDialog] = useState<OfferDialogState | null>(null);
   const [offerError, setOfferError] = useState('');
+  const offerObjectPaths = useRef(new Map<string, string>());
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: getGetOfficeServiceRequestsQueryKey() });
@@ -293,13 +301,49 @@ export function ServiceRequestsSection() {
                 data-testid="input-offer-duration"
               />
             </div>
-             {offerDialog && (
-               <ServiceRequestAttachments
-                 requestId={offerDialog.requestId}
-                 canUpload
-                 testIdPrefix="office-offer"
-               />
-             )}
+            {offerDialog && (
+              <div className="space-y-1.5">
+                <Label className="text-xs">{t('sr.attachments')}</Label>
+                <div className="rounded-lg border border-dashed bg-muted/20 p-3">
+                  <p className="mb-2 text-xs text-muted-foreground">{t('sr.attachment_upload_hint')}</p>
+                  <ObjectUploader
+                    maxNumberOfFiles={5}
+                    maxFileSize={10 * 1024 * 1024}
+                    allowedFileTypes={[...OFFER_ACCEPTED_TYPES]}
+                    buttonClassName="inline-flex h-8 items-center justify-center rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                    onGetUploadParameters={async (file) => {
+                      const rawType = (file.type as string) || '';
+                      let contentType = OFFER_ACCEPTED_TYPES.find(t => t === rawType) as OfferAttachmentType | undefined;
+                      if (!contentType) {
+                        const ext = ((file.name as string | undefined) ?? '').toLowerCase().split('.').pop() ?? '';
+                        if (ext === 'pdf') contentType = 'application/pdf';
+                        else if (ext === 'jpg' || ext === 'jpeg') contentType = 'image/jpeg';
+                        else if (ext === 'png') contentType = 'image/png';
+                      }
+                      if (!contentType) throw new Error('unsupported_file_type');
+                      if (!file.size || file.size < 1) throw new Error('invalid_attachment_size');
+                      const result = await requestServiceRequestAttachmentUploadUrl(offerDialog.requestId, {
+                        name: file.name,
+                        size: file.size,
+                        contentType,
+                      });
+                      offerObjectPaths.current.set(file.id, result.objectPath);
+                      return buildStoragePutParameters(result.uploadURL, contentType);
+                    }}
+                    onComplete={async (result) => {
+                      for (const file of result.successful ?? []) {
+                        const objectPath = offerObjectPaths.current.get(file.id);
+                        if (objectPath) await registerServiceRequestAttachment(offerDialog.requestId, objectPath);
+                      }
+                      offerObjectPaths.current.clear();
+                    }}
+                  >
+                    <Paperclip size={13} className="me-1.5" />
+                    {t('sr.add_attachments')}
+                  </ObjectUploader>
+                </div>
+              </div>
+            )}
             {offerError && (
               <p className="text-xs text-red-600">{offerError}</p>
             )}
