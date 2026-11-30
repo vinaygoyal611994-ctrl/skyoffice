@@ -30,7 +30,10 @@ export function hasValidServiceRequestAttachmentSignature(
     return bytes.subarray(0, signature.length).equals(signature);
   }
   if (contentType === "application/pdf") {
-    return bytes.subarray(0, 5).equals(Buffer.from("%PDF-"));
+    // PDF spec allows %PDF- to appear anywhere in the first 1024 bytes
+    // (some tools prepend whitespace or metadata before the header marker).
+    const header = bytes.subarray(0, Math.min(bytes.length, 1024));
+    return header.includes(Buffer.from("%PDF-"));
   }
   return false;
 }
