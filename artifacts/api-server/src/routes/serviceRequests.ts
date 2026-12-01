@@ -1,5 +1,5 @@
 import { Readable } from "node:stream";
-import { Router, type IRouter, type Request, type Response } from "express";
+import express, { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import { db, pool, officesTable, usersTable, auditLogTable } from "@workspace/db";
 import {
   serviceRequestsTable,
@@ -1105,14 +1105,14 @@ router.post(
     }
 
     try {
-      const uploadURL = await objectStorageService.getObjectEntityUploadURL({
-        contentType: body.data.contentType,
-        contentLength: body.data.size,
-        expiresIn: SERVICE_REQUEST_ATTACHMENT_RESERVATION_TTL_MS / 1000,
-      });
-      const objectPath = objectStorageService.normalizeObjectEntityPath(uploadURL);
+      // Use a server-relative path so the client PUT goes through our relay
+      // instead of directly to R2. Direct browser-to-R2 PUTs cannot pass CORS
+      // preflight — the same reason the gallery/document upload flow uses
+      // /api/storage/uploads/direct/:id as its upload URL.
+      const objectPath = objectStorageService.createObjectEntityPath();
       const now = new Date();
 
+      let reservationId!: number;
       await db.transaction(async (tx) => {
         // Serialize quota checks per service request. Without this transaction-
         // scoped advisory lock, concurrent URL requests can each observe spare
@@ -1153,7 +1153,7 @@ router.post(
           throw new AttachmentLimitError("Attachment total size limit reached");
         }
 
-        await tx.insert(serviceRequestAttachmentReservationsTable).values({
+        const [inserted] = await tx.insert(serviceRequestAttachmentReservationsTable).values({
           requestId: request.id,
           uploaderUserId: user.id,
           uploaderRole,
@@ -1162,9 +1162,11 @@ router.post(
           contentType: body.data.contentType,
           fileSize: body.data.size,
           expiresAt: new Date(Date.now() + SERVICE_REQUEST_ATTACHMENT_RESERVATION_TTL_MS),
-        });
+        }).returning({ id: serviceRequestAttachmentReservationsTable.id });
+        reservationId = inserted.id;
       });
 
+      const uploadURL = `/api/service-requests/${request.id}/attachments/relay/${reservationId}`;
       res.status(201).json({ uploadURL, objectPath });
     } catch (error) {
       if (error instanceof AttachmentLimitError) {
@@ -1176,6 +1178,72 @@ router.post(
       }
       req.log.error({ err: error }, "Failed to reserve service-request attachment upload");
       res.status(500).json({ error: "Failed to prepare attachment upload" });
+    }
+  },
+);
+
+// Same-origin relay: browser PUT goes to this endpoint instead of directly to
+// R2, because browser-to-R2 PUTs cannot pass CORS preflight on the current
+// bucket. Auth is enforced by the reservation lookup (userId + expiry check).
+router.put(
+  "/service-requests/:id/attachments/relay/:reservationId",
+  requireRole("customer", "office"),
+  (req: Request, res: Response, next: NextFunction) => {
+    express.raw({ type: () => true, limit: SERVICE_REQUEST_ATTACHMENT_MAX_FILE_SIZE })(
+      req,
+      res,
+      (err) => {
+        if (err && typeof err === "object" && "type" in err && err.type === "entity.too.large") {
+          res.status(413).json({ error: "Attachment exceeds the 10MB per-file limit", code: "attachment_file_too_large" });
+          return;
+        }
+        next(err);
+      },
+    );
+  },
+  async (req: Request, res: Response): Promise<void> => {
+    const user = req.session.user!;
+    const requestId = Number(req.params.id);
+    const reservationId = Number(req.params.reservationId);
+
+    if (!Number.isInteger(requestId) || !Number.isInteger(reservationId)) {
+      res.status(400).json({ error: "Invalid parameters" });
+      return;
+    }
+
+    const [reservation] = await db
+      .select()
+      .from(serviceRequestAttachmentReservationsTable)
+      .where(
+        and(
+          eq(serviceRequestAttachmentReservationsTable.id, reservationId),
+          eq(serviceRequestAttachmentReservationsTable.requestId, requestId),
+          eq(serviceRequestAttachmentReservationsTable.uploaderUserId, user.id),
+          gt(serviceRequestAttachmentReservationsTable.expiresAt, new Date()),
+        ),
+      );
+
+    if (!reservation) {
+      res.status(404).json({ error: "Upload reservation not found or expired" });
+      return;
+    }
+
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+      res.status(400).json({ error: "File body is missing or empty" });
+      return;
+    }
+
+    if (!hasValidServiceRequestAttachmentSignature(reservation.contentType, req.body)) {
+      res.status(400).json({ error: "File signature does not match declared content type" });
+      return;
+    }
+
+    try {
+      await objectStorageService.uploadObjectEntity(reservation.objectPath, req.body, reservation.contentType);
+      res.status(204).end();
+    } catch (err) {
+      req.log.error({ err }, "Failed to upload service-request attachment to storage");
+      res.status(500).json({ error: "Failed to upload file" });
     }
   },
 );
