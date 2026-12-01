@@ -235,8 +235,9 @@ router.put(
         }
         return objectStorageService.uploadObjectEntity(objectPath, req.body, contentType);
       });
-      if (etag) res.setHeader('ETag', etag);
-      res.status(204).end();
+      // Return 200 + ETag so Uppy's @uppy/aws-s3 plugin marks the upload as
+      // complete (it expects S3-style 200 + ETag, not an empty 204).
+      res.status(200).set('ETag', etag ?? '"uploaded"').end();
     } catch (error) {
       if (
         error instanceof Error &&
