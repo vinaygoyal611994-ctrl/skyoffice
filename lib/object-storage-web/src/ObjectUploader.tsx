@@ -143,6 +143,10 @@ export function ObjectUploader({
           setFinalizing(true);
           try {
             await onCompleteRef.current?.(result);
+          } catch {
+            // onComplete errors (e.g. registration API failures) must not
+            // leave the modal open indefinitely. The upload itself succeeded;
+            // let the caller surface registration errors via its own state.
           } finally {
             setFinalizing(false);
           }

@@ -1239,8 +1239,10 @@ router.put(
     }
 
     try {
-      await objectStorageService.uploadObjectEntity(reservation.objectPath, req.body, reservation.contentType);
-      res.status(204).end();
+      const etag = await objectStorageService.uploadObjectEntity(reservation.objectPath, req.body, reservation.contentType);
+      // Return 200 + ETag so Uppy's @uppy/aws-s3 plugin marks the upload as
+      // complete (it expects S3-style 200 + ETag, not an empty 204).
+      res.status(200).set('ETag', etag ?? '"uploaded"').end();
     } catch (err) {
       req.log.error({ err }, "Failed to upload service-request attachment to storage");
       res.status(500).json({ error: "Failed to upload file" });
