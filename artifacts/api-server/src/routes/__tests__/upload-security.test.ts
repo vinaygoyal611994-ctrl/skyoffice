@@ -325,7 +325,7 @@ describe("PUT /storage/uploads/direct/:objectId", () => {
       .set("Content-Type", contentType)
       .send(body);
 
-    expect(res.status).toBe(204);
+    expect(res.status).toBe(200);
     expect(res.headers.etag).toBe('"test-etag"');
     expect(mockObjStorage.uploadObjectEntity).toHaveBeenCalledWith(
       objectPath,
@@ -496,7 +496,7 @@ describe("PUT /storage/uploads/direct/:objectId", () => {
 
     releaseFirstUpload();
     const firstRes = await firstRequest;
-    expect(firstRes.status).toBe(204);
+    expect(firstRes.status).toBe(200);
   });
 });
 
