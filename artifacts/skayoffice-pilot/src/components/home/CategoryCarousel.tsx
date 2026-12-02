@@ -197,8 +197,12 @@ export function CategoryCarousel({
         onTouchStart={markInteraction}
         onFocus={markInteraction}
       >
-        {/* Embla viewport — negative horizontal margin to bleed to the container edge */}
-        <div ref={emblaRef} className="overflow-hidden -mx-4">
+        {/* Embla viewport — full-bleed to screen edges regardless of container */}
+        <div
+          ref={emblaRef}
+          className="overflow-hidden"
+          style={{ width: '100vw', marginLeft: 'calc(-50vw + 50%)' }}
+        >
           <div className="flex ps-4 gap-3">
             {sortedCategories.map((cat) => {
               const Icon = categoryIcons[cat.key] ?? MoreHorizontal;
