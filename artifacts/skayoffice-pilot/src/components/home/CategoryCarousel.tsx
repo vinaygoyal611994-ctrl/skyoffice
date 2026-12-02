@@ -199,7 +199,7 @@ export function CategoryCarousel({
       >
         {/* Embla viewport — negative horizontal margin to bleed to the container edge */}
         <div ref={emblaRef} className="overflow-hidden -mx-4">
-          <div className="flex px-4 gap-3">
+          <div className="flex ps-4 gap-3">
             {sortedCategories.map((cat) => {
               const Icon = categoryIcons[cat.key] ?? MoreHorizontal;
               const isActive = activeCategory === cat.key;
