@@ -101,6 +101,7 @@ export function CategoryCarousel({
     direction: isRtl ? 'rtl' : 'ltr',
     dragFree: false,
     slidesToScroll: 1,
+    containScroll: 'trimSnaps',
   });
 
   const markInteraction = React.useCallback(() => {
