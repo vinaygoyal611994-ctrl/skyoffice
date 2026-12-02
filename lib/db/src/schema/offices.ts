@@ -43,6 +43,7 @@ export const officeCategoryEnum = [
   "hospitality",
   "manufacturing",
   "education",
+  "automobile",
   "other",
 ] as const;
 

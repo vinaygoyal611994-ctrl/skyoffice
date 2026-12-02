@@ -38,6 +38,7 @@ import {
   Hotel,
   Factory,
   GraduationCap,
+  Car,
 } from 'lucide-react';
 import { QuickOfficeCard } from '@/components/office/QuickOfficeCard';
 import { trackSearch } from '@/lib/analytics';
@@ -63,6 +64,7 @@ const CATEGORY_ICONS: Record<string, React.ComponentType<{ size?: number; classN
   hospitality: Hotel,
   manufacturing: Factory,
   education: GraduationCap,
+  automobile: Car,
   other: MoreHorizontal,
 };
 
