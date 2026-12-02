@@ -39,6 +39,9 @@ export const officeCategoryEnum = [
   "business_consulting",
   "accounting",
   "social_media_management",
+  "healthcare",
+  "hospitality",
+  "manufacturing",
   "other",
 ] as const;
 
