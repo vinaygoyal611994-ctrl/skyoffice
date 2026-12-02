@@ -20,5 +20,10 @@ export const OfficeCategory = {
   business_consulting: 'business_consulting',
   accounting: 'accounting',
   social_media_management: 'social_media_management',
+  healthcare: 'healthcare',
+  hospitality: 'hospitality',
+  manufacturing: 'manufacturing',
+  education: 'education',
+  automobile: 'automobile',
   other: 'other',
 } as const;

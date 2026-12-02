@@ -130,7 +130,7 @@ export const GetCurrentUserResponse = zod.object({
  * @summary List service categories with office counts
  */
 export const ListCategoriesResponseItem = zod.object({
-  "key": zod.enum(['translation', 'legal', 'marketing', 'development', 'design', 'real_estate', 'company_formation', 'business_consulting', 'accounting', 'social_media_management', 'other']),
+  "key": zod.enum(['translation', 'legal', 'marketing', 'development', 'design', 'real_estate', 'company_formation', 'business_consulting', 'accounting', 'social_media_management', 'healthcare', 'hospitality', 'manufacturing', 'education', 'automobile', 'other']),
   "labelAr": zod.string(),
   "labelEn": zod.string(),
   "officeCount": zod.number()
