@@ -422,7 +422,7 @@ export function ProfileSection({ navigate }: ProfileSectionProps) {
             <Label>{t('dashboard.field.category')} <span className="text-red-500 ms-0.5">*</span></Label>
             <Select value={formData.category === 'other' ? undefined : formData.category} onValueChange={category => setFormData(p => ({ ...p, category: category as SelectableOfficeCategory }))} disabled={fieldsReadOnly}>
               <SelectTrigger data-testid="select-office-category"><SelectValue placeholder={language === 'ar' ? 'اختر تصنيفاً حالياً' : 'Select a current category'} /></SelectTrigger>
-              <SelectContent>
+              <SelectContent className="max-h-56">
                 {Object.entries(categoriesMap).filter(([key]) => key !== 'other').map(([key, labels]) => (
                   <SelectItem key={key} value={key}>{labels[language]}</SelectItem>
                 ))}

@@ -61,6 +61,7 @@ function makeOfficeSchema(t: (k: string) => string) {
       'translation', 'legal', 'marketing', 'development', 'design',
       'real_estate', 'company_formation', 'business_consulting',
       'accounting', 'social_media_management',
+      'healthcare', 'manufacturing', 'education',
     ] as const),
     providerType: z.enum(['office', 'freelancer'], {
       required_error: t('validation.provider_type_required'),
@@ -412,7 +413,7 @@ export function RegisterOffice() {
                             <SelectValue placeholder={t('auth.category')} />
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent>
+                        <SelectContent className="max-h-56">
                           {Object.entries(categoriesMap).filter(([key]) => key !== 'other').map(([key, labels]) => (
                             <SelectItem key={key} value={key}>
                               {labels[language]}

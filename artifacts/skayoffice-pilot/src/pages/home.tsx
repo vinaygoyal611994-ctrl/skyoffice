@@ -35,10 +35,8 @@ import {
   User,
   X,
   HeartPulse,
-  Hotel,
   Factory,
   GraduationCap,
-  Car,
 } from 'lucide-react';
 import { QuickOfficeCard } from '@/components/office/QuickOfficeCard';
 import { trackSearch } from '@/lib/analytics';
@@ -61,10 +59,8 @@ const CATEGORY_ICONS: Record<string, React.ComponentType<{ size?: number; classN
   accounting: Calculator,
   social_media_management: Share2,
   healthcare: HeartPulse,
-  hospitality: Hotel,
   manufacturing: Factory,
   education: GraduationCap,
-  automobile: Car,
   other: MoreHorizontal,
 };
 

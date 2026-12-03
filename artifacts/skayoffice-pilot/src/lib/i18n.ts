@@ -953,10 +953,8 @@ export const categoriesMap: Record<string, { ar: string, en: string }> = {
   business_consulting: { ar: 'الاستشارات التجارية', en: 'Business Consulting' },
   accounting: { ar: 'المحاسبة', en: 'Accounting' },
   healthcare: { ar: 'الرعاية الصحية', en: 'Healthcare' },
-  hospitality: { ar: 'الضيافة والسياحة', en: 'Hospitality' },
   manufacturing: { ar: 'التصنيع والإنتاج', en: 'Manufacturing' },
   education: { ar: 'التعليم والتدريب', en: 'Education' },
-  automobile: { ar: 'السيارات والمركبات', en: 'Automobile' },
   other: { ar: 'أخرى', en: 'Other' },
 };
 

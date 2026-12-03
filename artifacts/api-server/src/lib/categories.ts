@@ -24,9 +24,7 @@ export const CATEGORY_LABELS: Record<
     labelEn: "Social Media Management",
   },
   healthcare: { labelAr: "الرعاية الصحية", labelEn: "Healthcare" },
-  hospitality: { labelAr: "الضيافة والسياحة", labelEn: "Hospitality" },
   manufacturing: { labelAr: "التصنيع والإنتاج", labelEn: "Manufacturing" },
   education: { labelAr: "التعليم والتدريب", labelEn: "Education" },
-  automobile: { labelAr: "السيارات والمركبات", labelEn: "Automobile" },
   other: { labelAr: "أخرى", labelEn: "Other" },
 };
