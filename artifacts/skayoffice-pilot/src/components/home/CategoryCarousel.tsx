@@ -197,13 +197,10 @@ export function CategoryCarousel({
         aria-label={t('home.categories_title')}
         onTouchStart={markInteraction}
         onFocus={markInteraction}
-        style={{ overflowX: 'clip' }}
       >
-        {/* Embla viewport — full-bleed to screen edges regardless of container */}
         <div
           ref={emblaRef}
-          className="overflow-hidden"
-          style={{ width: '100vw', marginLeft: 'calc(-50vw + 50%)' }}
+          className="overflow-hidden -mx-4"
         >
           <div className="flex ps-4 gap-3">
             {sortedCategories.map((cat) => {
