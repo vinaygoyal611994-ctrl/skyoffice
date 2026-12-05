@@ -197,6 +197,7 @@ export function CategoryCarousel({
         aria-label={t('home.categories_title')}
         onTouchStart={markInteraction}
         onFocus={markInteraction}
+        style={{ overflowX: 'clip' }}
       >
         {/* Embla viewport — full-bleed to screen edges regardless of container */}
         <div
