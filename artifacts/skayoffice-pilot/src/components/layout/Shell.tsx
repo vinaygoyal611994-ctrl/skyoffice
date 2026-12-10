@@ -219,7 +219,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
                     )}
 
                     {isNotifEligible && (
-                      <Link href="/notifications" className="relative text-muted-foreground hover:text-foreground p-2 rounded-md hover:bg-secondary transition-colors" aria-label={language === 'ar' ? 'الإشعارات' : 'Notifications'}>
+                      <Link
+                        href={user?.role === 'office' ? '/office/dashboard' : '/notifications'}
+                        className="relative text-muted-foreground hover:text-foreground p-2 rounded-md hover:bg-secondary transition-colors"
+                        aria-label={language === 'ar' ? 'الإشعارات' : 'Notifications'}
+                      >
                         <Bell size={18} />
                         {unreadCount > 0 && (
                           <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center px-1 leading-none">
@@ -312,7 +316,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   </Link>
                 )}
                 {isNotifEligible && (
-                  <Link href="/notifications" onClick={closeMenu} className="flex items-center gap-3.5 px-5 py-3.5 hover:bg-secondary/70 transition-colors text-[15px] font-medium">
+                  <Link
+                    href={user?.role === 'office' ? '/office/dashboard' : '/notifications'}
+                    onClick={closeMenu}
+                    className="flex items-center gap-3.5 px-5 py-3.5 hover:bg-secondary/70 transition-colors text-[15px] font-medium"
+                  >
                     <span className="relative shrink-0">
                       <Bell size={18} className="text-muted-foreground" />
                       {unreadCount > 0 && (
