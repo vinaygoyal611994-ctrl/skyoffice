@@ -112,15 +112,19 @@ export function Dashboard() {
 
   const navigate = useCallback((s: string) => setActiveSection(s as DashSection), [setActiveSection]);
 
-  // Auto-navigate to a section when the bell links here with ?s=<section>
+  // Auto-navigate to a section when the bell links here with ?s=<section>.
+  // Uses setActiveSectionState directly (not setActiveSection) so the
+  // temporary jump to notifications is never persisted to localStorage —
+  // the next dashboard open always starts at whatever the user last
+  // explicitly navigated to (default: overview).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const s = params.get('s');
     if (s && VALID_SECTIONS.has(s)) {
-      setActiveSection(s as DashSection);
+      setActiveSectionState(s as DashSection);
       window.history.replaceState({}, '', window.location.pathname);
     }
-  }, [setActiveSection]);
+  }, []);
 
   const navItems: NavItem[] = [
     { id: 'overview',         icon: <LayoutDashboard size={18} />, labelKey: 'dash.nav.overview' },
