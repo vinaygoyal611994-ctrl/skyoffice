@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { useGetMyOffice, useListMyOfficeDocuments, useListMyOfficeVideoCallRequests, useGetOfficeServiceRequests, useLogout } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -24,6 +24,7 @@ import { ServiceRequestsSection } from './sections/ServiceRequests';
 import { PerformanceSection }     from './sections/Performance';
 import { SubscriptionSection }    from './sections/Subscription';
 import { NotificationsSection }   from './sections/Notifications';
+import { useNotifications } from '@/hooks/useNotifications';
 import { SettingsSection }        from './sections/Settings';
 import { HelpSection }            from './sections/Help';
 import { OfficeToolsSection }     from './sections/OfficeTools';
@@ -98,7 +99,9 @@ export function Dashboard() {
   const newVideoCount    = (videoRequests   || []).filter(r => r.status === 'new').length;
   const newSrCount       = (serviceRequests || []).filter(r => r.status === 'submitted').length;
   const rejectedDocCount = (documents       || []).filter(d => d.status === 'rejected').length;
-  const notifCount       = newVideoCount + rejectedDocCount + (office?.pendingChanges ? 1 : 0);
+
+  const { data: notifData } = useNotifications(true);
+  const notifCount = notifData?.unreadCount ?? 0;
 
   const setActiveSection = useCallback((section: DashSection) => {
     setActiveSectionState(section);
@@ -108,6 +111,16 @@ export function Dashboard() {
   }, []);
 
   const navigate = useCallback((s: string) => setActiveSection(s as DashSection), [setActiveSection]);
+
+  // Auto-navigate to a section when the bell links here with ?s=<section>
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const s = params.get('s');
+    if (s && VALID_SECTIONS.has(s)) {
+      setActiveSection(s as DashSection);
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, [setActiveSection]);
 
   const navItems: NavItem[] = [
     { id: 'overview',         icon: <LayoutDashboard size={18} />, labelKey: 'dash.nav.overview' },

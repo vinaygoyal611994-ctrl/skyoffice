@@ -220,7 +220,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
                     {isNotifEligible && (
                       <Link
-                        href="/notifications"
+                        href={user?.role === 'office' ? '/office/dashboard?s=notifications' : '/notifications'}
                         className="relative text-muted-foreground hover:text-foreground p-2 rounded-md hover:bg-secondary transition-colors"
                         aria-label={language === 'ar' ? 'الإشعارات' : 'Notifications'}
                       >
@@ -317,7 +317,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 )}
                 {isNotifEligible && (
                   <Link
-                    href="/notifications"
+                    href={user?.role === 'office' ? '/office/dashboard?s=notifications' : '/notifications'}
                     onClick={closeMenu}
                     className="flex items-center gap-3.5 px-5 py-3.5 hover:bg-secondary/70 transition-colors text-[15px] font-medium"
                   >
