@@ -26,6 +26,7 @@ const Dashboard       = React.lazy(() => import('@/pages/dashboard').then(m => (
 const Favourites      = React.lazy(() => import('@/pages/favourites').then(m => ({ default: m.Favourites })));
 const Admin           = React.lazy(() => import('@/pages/admin').then(m => ({ default: m.Admin })));
 const Account         = React.lazy(() => import('@/pages/account').then(m => ({ default: m.Account })));
+const Notifications   = React.lazy(() => import('@/pages/notifications').then(m => ({ default: m.NotificationsPage })));
 
 import {
   officeModalAroundNav,
@@ -206,6 +207,10 @@ function AppRouter() {
 
         <Route path="/account">
           {() => <ProtectedRoute component={Account} role="customer" />}
+        </Route>
+
+        <Route path="/notifications">
+          {() => <ProtectedRoute component={Notifications} />}
         </Route>
 
         <Route path="/admin">

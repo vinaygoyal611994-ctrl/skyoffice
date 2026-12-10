@@ -2,9 +2,10 @@ import React from 'react';
 import { useI18n } from '@/lib/i18n';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { Menu, X, LogOut, Heart, LayoutDashboard, UserCircle, Mail, Building2, Users, ShieldCheck, ChevronRight, LogIn, UserPlus, Lock } from 'lucide-react';
+import { Menu, X, LogOut, Heart, LayoutDashboard, UserCircle, Mail, Building2, Users, ShieldCheck, ChevronRight, LogIn, UserPlus, Lock, Bell } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 import { useGetCurrentUser, useLogout, getGetCurrentUserQueryKey, useListFavourites, getListFavouritesQueryKey } from '@workspace/api-client-react';
+import { useNotifications, NOTIFICATIONS_QUERY_KEY } from '@/hooks/useNotifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { clearSessionToken } from '@/lib/sessionToken';
 import { requestHomeFiltersReset } from '@/lib/homeReset';
@@ -41,6 +42,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
     },
   });
   const favCount = favourites?.length ?? 0;
+
+  const isNotifEligible = user?.role === 'customer' || user?.role === 'office';
+  const { data: notifData } = useNotifications(isNotifEligible);
+  const unreadCount = notifData?.unreadCount ?? 0;
 
   const logoutMutation = useLogout({
     mutation: {
@@ -213,6 +218,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
                       </Link>
                     )}
 
+                    {isNotifEligible && (
+                      <Link href="/notifications" className="relative text-muted-foreground hover:text-foreground p-2 rounded-md hover:bg-secondary transition-colors" aria-label={language === 'ar' ? 'الإشعارات' : 'Notifications'}>
+                        <Bell size={18} />
+                        {unreadCount > 0 && (
+                          <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center px-1 leading-none">
+                            {unreadCount > 99 ? '99+' : unreadCount}
+                          </span>
+                        )}
+                      </Link>
+                    )}
+
                     <Button variant="ghost" size="sm" onClick={() => logoutMutation.mutate()} className="gap-2">
                       <LogOut size={16} className="text-muted-foreground" />
                       <span>{t('common.logout')}</span>
@@ -293,6 +309,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <Link href="/admin" onClick={closeMenu} className="flex items-center gap-3.5 px-5 py-3.5 hover:bg-secondary/70 transition-colors text-[15px] font-medium">
                     <LayoutDashboard size={18} className="shrink-0 text-muted-foreground" />
                     {t('nav.admin')}
+                  </Link>
+                )}
+                {isNotifEligible && (
+                  <Link href="/notifications" onClick={closeMenu} className="flex items-center gap-3.5 px-5 py-3.5 hover:bg-secondary/70 transition-colors text-[15px] font-medium">
+                    <span className="relative shrink-0">
+                      <Bell size={18} className="text-muted-foreground" />
+                      {unreadCount > 0 && (
+                        <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center px-1 leading-none">
+                          {unreadCount > 99 ? '99+' : unreadCount}
+                        </span>
+                      )}
+                    </span>
+                    {language === 'ar' ? 'الإشعارات' : 'Notifications'}
                   </Link>
                 )}
                 <div className="mx-5 my-2 h-px bg-border/60" />

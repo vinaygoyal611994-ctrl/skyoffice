@@ -20,6 +20,7 @@ import paymentsRouter, { webhookRawBodyMiddleware } from "./payments";
 import officeSlotsRouter from "./officeSlots";
 import providerVerificationRouter from "./providerVerification";
 import zoomRouter from "./zoom";
+import notificationsRouter from "./notifications";
 
 const router: IRouter = Router();
 
@@ -43,6 +44,7 @@ router.use(supplySlotRouter);
 router.use(officeSlotsRouter);
 router.use(providerVerificationRouter);
 router.use(zoomRouter);
+router.use(notificationsRouter);
 // Webhook MUST be mounted before express.json() — raw-body middleware applied per-route.
 // Note: this router is mounted at /api in app.ts, so the path here is /payments/webhook
 // (not /api/payments/webhook).

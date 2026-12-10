@@ -22,3 +22,4 @@ export * from "./serviceRequestNotificationOutbox";
 export * from "./uploadClaims";
 export * from "./serviceRequestAttachments";
 export * from "./zoomIntegration";
+export * from "./inAppNotifications";

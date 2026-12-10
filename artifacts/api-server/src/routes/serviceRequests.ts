@@ -1,6 +1,6 @@
 import { Readable } from "node:stream";
 import express, { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
-import { db, pool, officesTable, usersTable, auditLogTable } from "@workspace/db";
+import { db, pool, officesTable, usersTable, auditLogTable, inAppNotificationsTable } from "@workspace/db";
 import {
   serviceRequestsTable,
   serviceRequestReviewsTable,
@@ -35,6 +35,18 @@ import type { SrNotificationType } from "@workspace/db";
 
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
+
+// Bilingual in-app notification titles per service-request lifecycle event
+const SR_IN_APP_LABELS: Record<SrNotificationType, { titleAr: string; titleEn: string }> = {
+  sr_submitted:                  { titleAr: "طلب خدمة جديد",                       titleEn: "New Service Request" },
+  sr_offer_sent:                 { titleAr: "عرض سعر جديد من المكتب",               titleEn: "New Price Offer from Office" },
+  sr_offer_accepted:             { titleAr: "قبل العميل عرضك",                      titleEn: "Customer Accepted Your Offer" },
+  sr_offer_rejected:             { titleAr: "رفض العميل عرضك",                      titleEn: "Customer Rejected Your Offer" },
+  sr_rejected:                   { titleAr: "تم رفض طلبك",                          titleEn: "Your Request Was Rejected" },
+  sr_completed_awaiting_confirm: { titleAr: "يرجى تأكيد إتمام الخدمة",              titleEn: "Please Confirm Service Completion" },
+  sr_confirmed_completed:        { titleAr: "أكد العميل اكتمال الخدمة",             titleEn: "Customer Confirmed Completion" },
+  sr_not_completed:              { titleAr: "أبلغ العميل بعدم اكتمال الخدمة",       titleEn: "Customer Flagged Service Incomplete" },
+};
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -233,6 +245,18 @@ async function updateStatusWithNotification(opts: {
         ),
       )
       .returning();
+    if (updated && notifications.length > 0) {
+      for (const n of notifications) {
+        const labels = SR_IN_APP_LABELS[n.notificationType];
+        const link = n.recipientRole === "customer" ? "/account" : "/office/dashboard";
+        await db.insert(inAppNotificationsTable).values({
+          userId: n.recipientUserId,
+          titleAr: labels.titleAr,
+          titleEn: labels.titleEn,
+          link,
+        });
+      }
+    }
     return (updated as Record<string, unknown> | undefined) ?? null;
   }
 
@@ -265,6 +289,14 @@ async function updateStatusWithNotification(opts: {
 
     if (notifications.length > 0) {
       await enqueueServiceRequestNotifications(requestId, notifications, client);
+      for (const n of notifications) {
+        const labels = SR_IN_APP_LABELS[n.notificationType];
+        const link = n.recipientRole === "customer" ? "/account" : "/office/dashboard";
+        await client.query(
+          `INSERT INTO in_app_notifications (user_id, title_ar, title_en, link) VALUES ($1, $2, $3, $4)`,
+          [n.recipientUserId, labels.titleAr, labels.titleEn, link],
+        );
+      }
     }
 
     await client.query("COMMIT");
