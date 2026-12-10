@@ -6,6 +6,7 @@ import {
   usersTable,
   contactEventsTable,
   videoCallRequestsTable,
+  inAppNotificationsTable,
 } from "@workspace/db";
 import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import {
@@ -167,7 +168,7 @@ router.post(
     }
 
     const [office] = await db
-      .select({ id: officesTable.id, videoCallEnabled: officesTable.videoCallEnabled })
+      .select({ id: officesTable.id, userId: officesTable.userId, videoCallEnabled: officesTable.videoCallEnabled })
       .from(officesTable)
       .where(
         and(
@@ -260,6 +261,18 @@ router.post(
       targetId: parsed.data.officeId,
       metadata: { videoCallRequestId: request.id },
     });
+
+    // Notify the office about the new video call booking
+    try {
+      await db.insert(inAppNotificationsTable).values({
+        userId: office.userId,
+        titleAr: "طلب مكالمة فيديو جديد",
+        titleEn: "New Video Call Request",
+        link: "/office/dashboard",
+      });
+    } catch {
+      // Non-critical — don't fail the booking if the notification fails
+    }
 
     res.status(201).json(CreateVideoCallRequestResponse.parse(request));
   },
