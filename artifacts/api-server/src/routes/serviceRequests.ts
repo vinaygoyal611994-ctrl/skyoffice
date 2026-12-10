@@ -374,6 +374,12 @@ router.post(
           client,
         );
 
+        const submittedLabels = SR_IN_APP_LABELS["sr_submitted"];
+        await client.query(
+          `INSERT INTO in_app_notifications (user_id, title_ar, title_en, link) VALUES ($1, $2, $3, $4)`,
+          [office.userId, submittedLabels.titleAr, submittedLabels.titleEn, "/office/dashboard"],
+        );
+
         await client.query("COMMIT");
       } catch (err) {
         try { await client.query("ROLLBACK"); } catch { /* ignore */ }
