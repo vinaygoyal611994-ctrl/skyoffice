@@ -354,6 +354,13 @@ router.post(
         .returning();
       if (!created) throw new Error("Service request insert returned no row");
       request = created;
+      const submittedLabels = SR_IN_APP_LABELS["sr_submitted"];
+      await db.insert(inAppNotificationsTable).values({
+        userId: office.userId,
+        titleAr: submittedLabels.titleAr,
+        titleEn: submittedLabels.titleEn,
+        link: "/office/dashboard",
+      });
     } else {
       // Insert the request + notification outbox row atomically (Blocker 9).
       const client = await pool.connect();
