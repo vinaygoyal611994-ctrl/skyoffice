@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { authFetch } from '@/lib/sessionToken';
 
 export interface InAppNotification {
   id: number;
@@ -16,16 +17,13 @@ interface NotificationsResponse {
 }
 
 async function fetchNotifications(): Promise<NotificationsResponse> {
-  const res = await fetch('/api/notifications', { credentials: 'include' });
+  const res = await authFetch('/api/notifications');
   if (!res.ok) throw new Error('Failed to fetch notifications');
   return res.json();
 }
 
 async function markAllRead(): Promise<void> {
-  await fetch('/api/notifications/read-all', {
-    method: 'PATCH',
-    credentials: 'include',
-  });
+  await authFetch('/api/notifications/read-all', { method: 'PATCH' });
 }
 
 export const NOTIFICATIONS_QUERY_KEY = ['notifications'] as const;
