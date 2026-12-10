@@ -43,7 +43,15 @@ export function useMarkAllNotificationsRead() {
   return useMutation({
     mutationFn: markAllRead,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY });
+      // Immediately mark all cached notifications as read so the counter
+      // drops to 0 without waiting for the next poll cycle.
+      queryClient.setQueryData<NotificationsResponse>(NOTIFICATIONS_QUERY_KEY, (old) => {
+        if (!old) return old;
+        return {
+          notifications: old.notifications.map((n) => ({ ...n, isRead: true })),
+          unreadCount: 0,
+        };
+      });
     },
   });
 }
