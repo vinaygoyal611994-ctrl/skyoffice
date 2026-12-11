@@ -554,6 +554,27 @@ router.patch(
       .from(usersTable)
       .where(eq(usersTable.id, updated.customerUserId));
 
+    // Notify the customer about the status change on their video call request
+    try {
+      const VC_CUSTOMER_LABELS: Record<string, { titleAr: string; titleEn: string } | undefined> = {
+        accepted:             { titleAr: "تم قبول طلب مكالمة الفيديو",    titleEn: "Your Video Call Request Was Accepted" },
+        declined:             { titleAr: "تم رفض طلب مكالمة الفيديو",     titleEn: "Your Video Call Request Was Declined" },
+        cancelled:            { titleAr: "تم إلغاء موعد مكالمة الفيديو",  titleEn: "Your Video Call Appointment Was Cancelled" },
+        cancellation_pending: { titleAr: "جارٍ إلغاء موعد مكالمة الفيديو", titleEn: "Your Video Call Appointment Is Being Cancelled" },
+      };
+      const label = VC_CUSTOMER_LABELS[finalStatus];
+      if (label) {
+        await db.insert(inAppNotificationsTable).values({
+          userId: existing.customerUserId,
+          titleAr: label.titleAr,
+          titleEn: label.titleEn,
+          link: "/account",
+        });
+      }
+    } catch {
+      // Non-critical — don't fail the status update if the notification fails
+    }
+
     res.json(
       UpdateMyOfficeVideoCallRequestStatusResponse.parse({
         ...updated,
