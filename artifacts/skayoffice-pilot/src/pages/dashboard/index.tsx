@@ -114,12 +114,7 @@ export function Dashboard() {
 
   const navigate = useCallback((s: string) => setActiveSection(s as DashSection), [setActiveSection]);
 
-  // Auto-navigate to a section when the bell links here with ?s=<section>.
-  // Depends on wouterLocation so it fires both on initial mount AND when the
-  // URL updates while the dashboard is already rendered (e.g. bell click when
-  // user is already on the dashboard page).
-  // Uses setActiveSectionState directly (not setActiveSection) so the
-  // temporary jump is never persisted to localStorage.
+  // Handle ?s= param on mount (navigation from another page via URL)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const s = params.get('s');
@@ -129,6 +124,20 @@ export function Dashboard() {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wouterLocation]);
+
+  // Handle bell click when already on the dashboard (Shell dispatches this event
+  // instead of navigating so the same-page case is handled without URL tricks)
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const section = (e as CustomEvent<string>).detail;
+      if (section && VALID_SECTIONS.has(section)) {
+        setActiveSectionState(section as DashSection);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+    window.addEventListener('skayoffice:open-section', handler);
+    return () => window.removeEventListener('skayoffice:open-section', handler);
+  }, []);
 
   const navItems: NavItem[] = [
     { id: 'overview',         icon: <LayoutDashboard size={18} />, labelKey: 'dash.nav.overview' },

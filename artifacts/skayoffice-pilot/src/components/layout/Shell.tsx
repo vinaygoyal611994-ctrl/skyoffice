@@ -219,9 +219,20 @@ export function Shell({ children }: { children: React.ReactNode }) {
                     )}
 
                     {isNotifEligible && (
-                      <Link
-                        href={user?.role === 'office' ? '/office/dashboard?s=notifications' : '/notifications'}
-                        className="relative text-muted-foreground hover:text-foreground p-2 rounded-md hover:bg-secondary transition-colors"
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (user?.role === 'office') {
+                            if (window.location.pathname === '/office/dashboard') {
+                              window.dispatchEvent(new CustomEvent('skayoffice:open-section', { detail: 'notifications' }));
+                            } else {
+                              setLocation('/office/dashboard?s=notifications');
+                            }
+                          } else {
+                            setLocation('/notifications');
+                          }
+                        }}
+                        className="relative text-muted-foreground hover:text-foreground p-2 rounded-md hover:bg-secondary transition-colors cursor-pointer"
                         aria-label={language === 'ar' ? 'الإشعارات' : 'Notifications'}
                       >
                         <Bell size={18} />
@@ -230,7 +241,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                             {unreadCount > 99 ? '99+' : unreadCount}
                           </span>
                         )}
-                      </Link>
+                      </button>
                     )}
 
                     <Button variant="ghost" size="sm" onClick={() => logoutMutation.mutate()} className="gap-2">
@@ -316,10 +327,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   </Link>
                 )}
                 {isNotifEligible && (
-                  <Link
-                    href={user?.role === 'office' ? '/office/dashboard?s=notifications' : '/notifications'}
-                    onClick={closeMenu}
-                    className="flex items-center gap-3.5 px-5 py-3.5 hover:bg-secondary/70 transition-colors text-[15px] font-medium"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMenu();
+                      if (user?.role === 'office') {
+                        if (window.location.pathname === '/office/dashboard') {
+                          window.dispatchEvent(new CustomEvent('skayoffice:open-section', { detail: 'notifications' }));
+                        } else {
+                          setLocation('/office/dashboard?s=notifications');
+                        }
+                      } else {
+                        setLocation('/notifications');
+                      }
+                    }}
+                    className="flex items-center gap-3.5 px-5 py-3.5 hover:bg-secondary/70 transition-colors text-[15px] font-medium w-full text-start cursor-pointer"
                   >
                     <span className="relative shrink-0">
                       <Bell size={18} className="text-muted-foreground" />
@@ -330,7 +352,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                       )}
                     </span>
                     {language === 'ar' ? 'الإشعارات' : 'Notifications'}
-                  </Link>
+                  </button>
                 )}
                 <div className="mx-5 my-2 h-px bg-border/60" />
                 <button
