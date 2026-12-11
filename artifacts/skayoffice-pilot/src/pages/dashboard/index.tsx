@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
+import { useLocation } from 'wouter';
 import { useI18n } from '@/lib/i18n';
 import { useGetMyOffice, useListMyOfficeDocuments, useListMyOfficeVideoCallRequests, useGetOfficeServiceRequests, useLogout } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -79,6 +80,7 @@ const SB = {
 export function Dashboard() {
   const { t, language } = useI18n();
   const isRtl = language === 'ar';
+  const [wouterLocation] = useLocation();
 
   const [activeSection, setActiveSectionState] = useState<DashSection>(getStoredSection);
   const [moreDrawerOpen, setMoreDrawerOpen] = useState(false);
@@ -113,10 +115,11 @@ export function Dashboard() {
   const navigate = useCallback((s: string) => setActiveSection(s as DashSection), [setActiveSection]);
 
   // Auto-navigate to a section when the bell links here with ?s=<section>.
+  // Depends on wouterLocation so it fires both on initial mount AND when the
+  // URL updates while the dashboard is already rendered (e.g. bell click when
+  // user is already on the dashboard page).
   // Uses setActiveSectionState directly (not setActiveSection) so the
-  // temporary jump to notifications is never persisted to localStorage —
-  // the next dashboard open always starts at whatever the user last
-  // explicitly navigated to (default: overview).
+  // temporary jump is never persisted to localStorage.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const s = params.get('s');
@@ -124,7 +127,8 @@ export function Dashboard() {
       setActiveSectionState(s as DashSection);
       window.history.replaceState({}, '', window.location.pathname);
     }
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wouterLocation]);
 
   const navItems: NavItem[] = [
     { id: 'overview',         icon: <LayoutDashboard size={18} />, labelKey: 'dash.nav.overview' },
