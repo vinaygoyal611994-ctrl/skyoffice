@@ -180,14 +180,8 @@ router.post(
       res.status(404).json({ error: "Video calls are not available for this office" });
       return;
     }
-
-    // Reject new video call requests if the office's Zoom is not connected
-    const zoomStatus = await getZoomConnectionStatus(office.id);
-    const zoomActive = zoomStatus.status === "connected" || zoomStatus.status === "token_refreshing";
-    if (!zoomActive) {
-      res.status(422).json({ error: "This office's video call service is temporarily unavailable. Please try again later." });
-      return;
-    }
+    // Note: Zoom is NOT required at booking time. The meeting link is created
+    // when the office accepts the request (accept path already handles missing Zoom gracefully).
 
     // FR-05: Prevent double-booking — reject if the slot is already accepted
     const [slotConflict] = await db
