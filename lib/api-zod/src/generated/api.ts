@@ -1383,7 +1383,7 @@ export const ListMyOfficeVideoCallRequestsResponseItem = zod.object({
   "timezone": zod.string(),
   "contactNumber": zod.string(),
   "note": zod.string().nullish(),
-  "status": zod.enum(['new', 'viewed', 'accepted', 'declined', 'completed']),
+  "status": zod.enum(['new', 'viewed', 'accepted', 'declined', 'completed', 'cancellation_pending', 'cancelled']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 }).and(zod.object({
