@@ -966,7 +966,7 @@ export const dashboardTranslations = {
   'dash.nav.profile': { ar: 'ملف المكتب', en: 'Office Profile' },
   'dash.nav.media': { ar: 'الوسائط', en: 'Media' },
   'dash.nav.contact_features': { ar: 'وسائل التواصل', en: 'Contact' },
-  'dash.nav.video_requests': { ar: 'طلبات الفيديو', en: 'Requests' },
+  'dash.nav.video_requests': { ar: 'طلبات المكالمات', en: 'Call Requests' },
   'dash.nav.documents': { ar: 'المستندات', en: 'Documents' },
   'dash.nav.performance': { ar: 'الأداء', en: 'Performance' },
   'dash.nav.subscription': { ar: 'الاشتراك', en: 'Subscription' },

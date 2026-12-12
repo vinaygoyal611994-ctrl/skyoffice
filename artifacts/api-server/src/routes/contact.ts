@@ -385,7 +385,11 @@ router.get(
       .where(eq(videoCallRequestsTable.officeId, officeId))
       .orderBy(desc(videoCallRequestsTable.createdAt));
 
-    res.json(ListMyOfficeVideoCallRequestsResponse.parse(rows));
+    // usersTable.name can be null for accounts registered without a name;
+    // the Zod schema requires string, so coerce null → empty string here.
+    res.json(ListMyOfficeVideoCallRequestsResponse.parse(
+      rows.map(r => ({ ...r, customerName: r.customerName ?? '' })),
+    ));
   },
 );
 

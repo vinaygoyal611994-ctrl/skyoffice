@@ -63,6 +63,26 @@ function getNotifIcon(titleEn: string) {
   return { icon: <ClipboardList size={15} />, bg: 'bg-primary/10 text-primary' };
 }
 
+// Determine which dashboard section to navigate to when a notification is clicked.
+// Works for ALL notifications regardless of what link value is stored in DB —
+// uses the English title so old notifications (stored before ?s= links were added) work too.
+function getSectionForNotif(titleEn: string, link: string | null | undefined): string | null {
+  // Prefer explicit ?s= param in the link (new notifications)
+  if (link) {
+    try {
+      const url = new URL(link, window.location.origin);
+      const s = url.searchParams.get('s');
+      if (s) return s;
+    } catch {}
+  }
+  // Fallback: infer from title (covers old notifications without ?s=)
+  const t = titleEn.toLowerCase();
+  if (t.includes('video') || t.includes('call')) return 'requests';
+  if (t.includes('service request') || t.includes('new request') || t.includes('offer') || t.includes('price')) return 'service_requests';
+  if (t.includes('document')) return 'documents';
+  return null;
+}
+
 export function NotificationsSection({ navigate }: NotificationsProps) {
   const { t, language } = useI18n();
   const { data: office } = useGetMyOffice();
@@ -178,24 +198,14 @@ export function NotificationsSection({ navigate }: NotificationsProps) {
                     {group.items.map(n => {
                       const title = language === 'ar' ? n.titleAr : n.titleEn;
                       const { icon, bg } = getNotifIcon(n.titleEn);
-
-                      // Extract ?s= section from the link (if any).
-                      // We NEVER do URL navigation for office dashboard notifications —
-                      // always switch sections in-place so the URL never changes.
-                      let dashSection: string | null = null;
-                      if (n.link) {
-                        try {
-                          const url = new URL(n.link, window.location.origin);
-                          dashSection = url.searchParams.get('s');
-                        } catch {}
-                      }
+                      const section = getSectionForNotif(n.titleEn, n.link);
 
                       const inner = (
                         <div className={`group flex items-center gap-3 px-3 py-3 rounded-xl border transition-all ${
-                          dashSection ? 'cursor-pointer' : 'cursor-default'
+                          section ? 'cursor-pointer hover:bg-primary/[0.05] hover:border-primary/25' : 'cursor-default'
                         } ${
                           !n.isRead
-                            ? 'bg-primary/[0.03] border-primary/15 hover:border-primary/25 hover:bg-primary/[0.05]'
+                            ? 'bg-primary/[0.03] border-primary/15'
                             : 'bg-card border-border/40 hover:bg-muted/30 hover:border-border/70'
                         }`}>
                           <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${bg}`}>
@@ -211,15 +221,15 @@ export function NotificationsSection({ navigate }: NotificationsProps) {
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
                             {!n.isRead && <span className="w-2 h-2 rounded-full bg-primary" />}
-                            {dashSection && (
-                              <ChevronRight size={14} className="text-muted-foreground/30 group-hover:text-muted-foreground/70 transition-colors rtl:rotate-180" />
+                            {section && (
+                              <ChevronRight size={14} className="text-muted-foreground/60 group-hover:text-primary transition-colors rtl:rotate-180" />
                             )}
                           </div>
                         </div>
                       );
 
-                      return dashSection ? (
-                        <button key={n.id} type="button" className="w-full text-start" onClick={() => navigate(dashSection!)}>
+                      return section ? (
+                        <button key={n.id} type="button" className="w-full text-start" onClick={() => navigate(section)}>
                           {inner}
                         </button>
                       ) : (
