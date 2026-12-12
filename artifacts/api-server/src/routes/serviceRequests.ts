@@ -359,7 +359,7 @@ router.post(
         userId: office.userId,
         titleAr: submittedLabels.titleAr,
         titleEn: submittedLabels.titleEn,
-        link: "/office/dashboard",
+        link: "/office/dashboard?s=service_requests",
       });
     } else {
       // Insert the request + notification outbox row atomically (Blocker 9).

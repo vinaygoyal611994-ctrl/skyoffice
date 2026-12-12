@@ -262,7 +262,7 @@ router.post(
         userId: office.userId,
         titleAr: "طلب مكالمة فيديو جديد",
         titleEn: "New Video Call Request",
-        link: "/office/dashboard",
+        link: "/office/dashboard?s=requests",
       });
     } catch {
       // Non-critical — don't fail the booking if the notification fails

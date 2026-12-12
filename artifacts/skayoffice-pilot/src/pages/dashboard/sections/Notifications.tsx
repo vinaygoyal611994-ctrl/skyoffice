@@ -6,7 +6,7 @@ import {
 } from '@workspace/api-client-react';
 import { useNotifications, useMarkAllNotificationsRead, type InAppNotification } from '@/hooks/useNotifications';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Bell, CheckCircle2, XCircle, Video, FilePenLine, ClipboardList, Clock } from 'lucide-react';
+import { Bell, CheckCircle2, XCircle, Video, FilePenLine, ClipboardList, Clock, ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
 
 interface NotificationsProps {
@@ -179,11 +179,26 @@ export function NotificationsSection({ navigate }: NotificationsProps) {
                     {group.items.map(n => {
                       const title = language === 'ar' ? n.titleAr : n.titleEn;
                       const { icon, bg } = getNotifIcon(n.titleEn);
+
+                      // Resolve where this notification should navigate:
+                      // - /office/dashboard?s=<section>  → switch dashboard section in-place
+                      // - any other link                 → full navigation via Link
+                      let dashSection: string | null = null;
+                      if (n.link) {
+                        try {
+                          const url = new URL(n.link, window.location.origin);
+                          if (url.pathname === '/office/dashboard') {
+                            dashSection = url.searchParams.get('s');
+                          }
+                        } catch {}
+                      }
+
+                      const isNavigable = !!dashSection || !!n.link;
                       const inner = (
-                        <div className={`group flex items-center gap-3 px-3 py-3 rounded-xl border transition-all ${
+                        <div className={`group flex items-center gap-3 px-3 py-3 rounded-xl border transition-all cursor-pointer ${
                           !n.isRead
-                            ? 'bg-primary/[0.03] border-primary/15 hover:border-primary/25'
-                            : 'bg-card border-border/40 hover:bg-muted/30'
+                            ? 'bg-primary/[0.03] border-primary/15 hover:border-primary/25 hover:bg-primary/[0.05]'
+                            : 'bg-card border-border/40 hover:bg-muted/30 hover:border-border/70'
                         }`}>
                           <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${bg}`}>
                             {icon}
@@ -196,9 +211,22 @@ export function NotificationsSection({ navigate }: NotificationsProps) {
                               {timeAgo(n.createdAt, language)}
                             </p>
                           </div>
-                          {!n.isRead && <span className="w-2 h-2 rounded-full bg-primary shrink-0" />}
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {!n.isRead && <span className="w-2 h-2 rounded-full bg-primary" />}
+                            {isNavigable && (
+                              <ChevronRight size={14} className="text-muted-foreground/30 group-hover:text-muted-foreground/70 transition-colors rtl:rotate-180" />
+                            )}
+                          </div>
                         </div>
                       );
+
+                      if (dashSection) {
+                        return (
+                          <button key={n.id} className="w-full text-start" onClick={() => navigate(dashSection!)}>
+                            {inner}
+                          </button>
+                        );
+                      }
                       return n.link ? (
                         <Link key={n.id} href={n.link}>{inner}</Link>
                       ) : (
