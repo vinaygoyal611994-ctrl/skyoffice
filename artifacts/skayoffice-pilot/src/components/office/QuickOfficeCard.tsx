@@ -249,7 +249,7 @@ export function QuickOfficeCard({
             }}
             disabled={favouriteDisabled}
             aria-label={isFavourite ? t('profile.remove_favourite') : t('profile.add_favourite')}
-            className={`absolute top-3 ltr:right-3 rtl:left-3 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur transition-colors cursor-pointer ${
+            className={`absolute top-3 ltr:right-3 rtl:left-3 z-[2] flex h-8 w-8 items-center justify-center rounded-full backdrop-blur transition-colors cursor-pointer ${
               isFavourite
                 ? 'bg-rose-500 text-white'
                 : 'bg-black/30 text-white hover:bg-black/50'
