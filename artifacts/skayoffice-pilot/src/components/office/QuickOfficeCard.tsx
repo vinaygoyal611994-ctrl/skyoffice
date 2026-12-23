@@ -187,7 +187,7 @@ export function QuickOfficeCard({
   return (
     <div ref={impressionCallbackRef} className="h-full">
     <Link
-      href={`/offices/${office.id}`}
+      href={office.slug ? `/${language}/office/${office.slug}` : `/offices/${office.id}`}
       data-testid={`card-office-${office.id}`}
       className="group relative flex flex-col h-full overflow-hidden rounded-2xl border border-border/50 bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg animate-in fade-in slide-in-from-bottom-4"
       style={{ animationDelay: `${index * 50}ms` }}
